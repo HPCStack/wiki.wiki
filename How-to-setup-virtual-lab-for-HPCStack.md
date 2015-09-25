@@ -126,3 +126,24 @@ during this process juju will acquire one node in MAAS and deploy it with own ch
     juju expose juju-gui
 
 We adding --to here to instruct juju to use already acquired node. During deployment check juju status if you are interesting in details
+
+### Docker and Flannel
+
+It is possible to deploy docker-core bundle charms and get docker nodes. In this case, MAAS will provide resources, Juju orchestrate resources, install and give access to nodes running docker, Flannel works as a SDN and connect all docker instances on different hosts.
+
+First, install bzr
+
+    apt-get install bz
+
+and checkout docker-core bundle with
+
+    bzr branch lp:~lazypower/charms/bundles/docker-core/bundle
+
+then run 
+
+    juju quickstart bundle/bundles.yaml
+
+After installation complete, you will be able to run docker, by default, you will get two dockerized nodes in cluster, check access them with 
+
+    juju ssh docker/0 docker ps
+You should see empty docker process list 
