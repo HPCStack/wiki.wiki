@@ -99,7 +99,7 @@ To add more nodes clone node1 with virt-clone -o node1 -n nodeN --auto-clone and
 ##JUJU
 When you have at least one node controlled with MAAS it’s possible to run Juju orchestration, goto ‘mgmt’ node and install juju there with
 
-    apt-get install juju
+    apt-get install juju juju-quickstart
 
 To boostrap juju we need MAAS API key, on MAAS gui go to Preferences in pull-down menu under your username and in section MAAS keys copy or generate new and copy API key.
 
