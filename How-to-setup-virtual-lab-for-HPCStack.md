@@ -159,7 +159,42 @@ SLURM used as base scheduler, install it to first node with:
 Then add as more units you want. 
      juju add-unit slurm-llnl -n 10
 *juju ssh* to any unit and check output of '''sinfo''' command, you should see something like this:
->ubuntu@node2:~$ sinfo
->PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
->allnodes*    up   infinite      11   idle node[2,7-10,19-23]
+
+
+     ubuntu@node2:~$ sinfo
+     PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+     allnodes*    up   infinite      11   idle node[2,7-10,19-23]
+
+if all is ok, try to run something simple using *srun*:
+
+     srun -N 2 hostname
+
+Expect something like this:
+
+     ubuntu@node2:~$ srun -N 2 hostname
+     node2
+     node7
+
+Then install OpenMPI, again, it can be installed with charm. Both OpenMPI and SLURM can co-exist on one node, to installing OpenMPI you can use *--to* flag specifying to which node it can be installed. 
+
+     juju deploy cs:~speransky/trusty/openmpi-0
+
+To test OpenMPI run MPI hello_c program from test suite:
+
+     ubuntu@node2:~$ srun -N 2 mpirun -np 2 hello_c 
+     --------------------------------------------------------------------------
+     Hello, World.  I am 1 of 2
+     Hello, World.  I am 0 of 2
+     --------------------------------------------------------------------------
+     Hello, World.  I am 0 of 2
+     Hello, World.  I am 1 of 2
+
+There is one more charm - IOR - which is a classic HPC tool to measure filesystem benchmark. You can also install it and test shared filesystem(s) speed:
+
+     https://jujucharms.com/u/speransky/ior/trusty/0
+
+
+
+
+
  
