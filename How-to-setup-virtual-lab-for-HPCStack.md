@@ -147,3 +147,19 @@ After installation complete, you will be able to run docker, by default, you wil
 
     juju ssh docker/0 docker ps
 You should see empty docker process list 
+
+### Installing HPCStack software
+
+HPCStack can be installed separately or by bundle. As we are in active development, better to install each piece separately. All components are charms, so installation is very simple. In order to use long running containers (LXC) with JUJU, there is good to have a DDNS patch for announcing LXC's to MAAS DNS, SLURM require hostnames and if you need to run for test on large scale, containers are good choice. Refer to <https://github.com/HPCStack/wiki/wiki/DynamicDNS-updates-support-by-MAAS>
+
+SLURM used as base scheduler, install it to first node with:
+
+     juju deploy cs:~speransky/trusty/slurm-llnl-1
+
+Then add as more units you want. 
+     juju add-unit slurm-llnl -n 10
+*juju ssh* to any unit and check output of '''sinfo''' command, you should see something like this:
+>ubuntu@node2:~$ sinfo
+>PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+>allnodes*    up   infinite      11   idle node[2,7-10,19-23]
+ 
