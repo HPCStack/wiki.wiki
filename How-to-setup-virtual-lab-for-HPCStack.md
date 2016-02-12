@@ -1,4 +1,13 @@
-##Setup sequence
+##Setting up HPC Stack
+
+1. Getting a managed hardware environment with MAAS (discuss KVM and non KVM case)
+2. adding OpenStack
+3. adding HPC Stack
+4. running jobs
+
+
+
+
 Details required to setup a copy of VM infrastructure
 ##KVM host
 Become ‘root’ or user with libvirt group membership 
