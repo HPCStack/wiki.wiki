@@ -1,11 +1,9 @@
-# What is HPC Stack?
+HPC Stack - Running HPC jobs in an OpenStack environment
 
-The HPC Stack project is creating a set of Ubuntu PPA's to enhance a standard Ubuntu installation with OpenStack and HPC packages.
+HPC Stack project is an enhancement of Ubuntu's MAAS and OpenStack cloud tools to provide for a well established environment for HPC applications 
 
-* The Ubuntu PPA's can be found at: https://launchpad.net/~hpcstack
-* Development versions of packages, including packaging & Charms can be found at: https://github.com/HPCStack
+* **Brochure:** https://goo.gl/AMqiG8
+* **Installation manual:**
+* **Packages:** Created as Ubuntu Private Package Archives (PPA's). to be found at: https://launchpad.net/~hpcstack
+* **Source:** Including packaging & Charms can be found at: https://github.com/HPCStack
 
-
-# How to use Installation
-
-<< move existing manual here >>
