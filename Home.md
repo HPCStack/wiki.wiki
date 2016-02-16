@@ -1,4 +1,4 @@
-HPC Stack - Running HPC jobs in an OpenStack environment
+# HPC Stack - Running HPC jobs in an OpenStack environment
 
 HPC Stack project is an enhancement of Ubuntu's MAAS and OpenStack cloud tools to provide for a well established environment for HPC applications 
 
