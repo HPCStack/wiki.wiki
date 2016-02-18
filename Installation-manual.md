@@ -1,10 +1,43 @@
-2. adding OpenStack
-3. adding HPC Stack
-4. running jobs
-
-
 # Setting up HPC Stack
+<!-- TOC depthFrom:1 depthTo:6 withLinks:1 updateOnSave:1 orderedList:0 -->
 
+- [Setting up HPC Stack](#setting-up-hpc-stack)
+	- [Getting a managed hardware environment with MAAS](#getting-a-managed-hardware-environment-with-maas)
+		- [KVM host](#kvm-host)
+		- [Networking](#networking)
+		- [MGMT/MAAS](#mgmtmaas)
+		- [Setup NAT](#setup-nat)
+	- [JUJU](#juju)
+	- [Installing OpenStack](#installing-openstack)
+		- [Create "management" VMs to deploy openstack components](#create-management-vms-to-deploy-openstack-components)
+		- [Deploy  openldap-server and keystone components](#deploy-openldap-server-and-keystone-components)
+		- [Deploy MySQL into LXC container on node "2" (mgmt1.maas)](#deploy-mysql-into-lxc-container-on-node-2-mgmt1maas)
+		- [Deploy RabbitMQ into LXC container on node "2" (mgmt1.maas)](#deploy-rabbitmq-into-lxc-container-on-node-2-mgmt1maas)
+		- [Deploy 3 instances of Ceph](#deploy-3-instances-of-ceph)
+		- [Deploy Nova Cloud Controller](#deploy-nova-cloud-controller)
+		- [Setting security lists](#setting-security-lists)
+		- [Next, depoy Glance](#next-depoy-glance)
+		- [Deploy OpenStack Dashboard (Horizon)](#deploy-openstack-dashboard-horizon)
+		- [Deploy neutron-api](#deploy-neutron-api)
+		- [Deploy  Nova Compute](#deploy-nova-compute)
+		- [Deploy Neutron-OpenVSwitch](#deploy-neutron-openvswitch)
+		- [Enabled embedded virtualization if you deploying to KVM-based cluster](#enabled-embedded-virtualization-if-you-deploying-to-kvm-based-cluster)
+		- [Neutron issues](#neutron-issues)
+		- [Configure external network for compute nodes](#configure-external-network-for-compute-nodes)
+		- [Deploy [was: Quantum] Neutron Gateway](#deploy-was-quantum-neutron-gateway)
+		- [Redeploy Neutron-Gateway](#redeploy-neutron-gateway)
+		- [Hints](#hints)
+			- [When you need to enable libvirt-bin to listen on TCP socket](#when-you-need-to-enable-libvirt-bin-to-listen-on-tcp-socket)
+			- [How to add "posixAccount" attributes into Keystone’s user LDAP object](#how-to-add-posixaccount-attributes-into-keystones-user-ldap-object)
+			- [Dynamic DNS updates support for Juju in MAAS environment](#dynamic-dns-updates-support-for-juju-in-maas-environment)
+			- [Fix AppArmor issue for the new QEMU 2.4.1 package](#fix-apparmor-issue-for-the-new-qemu-241-package)
+			- [Connect to Nova instance serial console (ttyS1 in the guest OS)](#connect-to-nova-instance-serial-console-ttys1-in-the-guest-os)
+	- [Installing HPCStack software](#installing-hpcstack-software)
+		- [Docker and Flannel](#docker-and-flannel)
+		- [SLURM](#slurm)
+		- [OpenMPI](#openmpi)
+
+<!-- /TOC -->
 ## Getting a managed hardware environment with MAAS
 
 In order to get HPCStack working we need to setup MAAS (Metal as a Service) environment. That environment will provide resources for running jobs.
@@ -141,28 +174,13 @@ during this process juju will acquire one node in MAAS and deploy it with own ch
 
 We adding --to here to instruct juju to use already acquired node. During deployment check juju status if you are interesting in details
 
-### Docker and Flannel
+## Installing OpenStack
 
-It is possible to deploy docker-core bundle charms and get docker nodes. In this case, MAAS will provide resources, Juju orchestrate resources, install and give access to nodes running docker, Flannel works as a SDN and connect all docker instances on different hosts.
+There are two ways of getting Openstack on MAAS/JUJU environment. One is installing it from charm bundle, which is easier and recommended way, and another is manual install of charms. Do bundle install with
 
-First, install bzr
+    juju quickstart openstack-base/40
 
-    apt-get install bz
-
-and checkout docker-core bundle with
-
-    bzr branch lp:~lazypower/charms/bundles/docker-core/bundle
-
-then run
-
-    juju quickstart bundle/bundles.yaml
-
-After installation complete, you will be able to run docker, by default, you will get two dockerized nodes in cluster, check access them with
-
-    juju ssh docker/0 docker ps
-You should see empty docker process list
-
-### Installing OpenStack
+or follow instructions below to perform step-by-step manual install. More details about bundle you can find at [Openstack-base](https://jujucharms.com/openstack-base/)
 
 ### Create "management" VMs to deploy openstack components
 
@@ -546,534 +564,413 @@ http://docs.openstack.org/icehouse/install-guide/install/apt/content/neutron_ini
 
 1. Create ext-net
 
-<table>
-  <tr>
-    <td>neutron net-create ext-net --shared --router:external=True</td>
-  </tr>
-</table>
+    neutron net-create ext-net --shared --router:external=True
 
 
 Created a new network:
 
-+---------------------------+--------------------------------------+
+    +---------------------------+--------------------------------------+
 
-| Field                     | Value                                |
+    | Field                     | Value                                |
 
-+---------------------------+--------------------------------------+
+    +---------------------------+--------------------------------------+
 
-| admin_state_up            | True                                 |
+    | admin_state_up            | True                                 |
 
-| id                        | 4fc8ae8b-c534-4e8c-9cfd-20726925542c |
+    | id                        | 4fc8ae8b-c534-4e8c-9cfd-20726925542c |
 
-| name                      | ext-net                              |
+    | name                      | ext-net                              |
 
-| provider:network_type     | gre                                  |
+    | provider:network_type     | gre                                  |
 
-| provider:physical_network |                                      |
+    | provider:physical_network |                                      |
 
-| provider:segmentation_id  | 2                                    |
+    | provider:segmentation_id  | 2                                    |
 
-| router:external           | True                                 |
+    | router:external           | True                                 |
 
-| shared                    | True                                 |
+    | shared                    | True                                 |
 
-| status                    | ACTIVE                               |
+    | status                    | ACTIVE                               |
 
-| subnets                   |                                      |
+    | subnets                   |                                      |
 
-| tenant_id                 | 5e922435539c4999ad459bd939d27f71     |
+    | tenant_id                 | 5e922435539c4999ad459bd939d27f71     |
 
-+---------------------------+--------------------------------------+
+    +---------------------------+--------------------------------------+
 
 2. Create sub-net which matches
 
-<table>
-  <tr>
-    <td>neutron subnet-create ext-net --name ext-subnet \
-  --allocation-pool start=192.168.2.60,end=192.168.2.89 \
-  --disable-dhcp --gateway 192.168.2.1 192.168.2.0/24</td>
-  </tr>
-</table>
+    neutron subnet-create ext-net --name ext-subnet \
+      --allocation-pool start=192.168.2.60,end=192.168.2.89 \
+      --disable-dhcp --gateway 192.168.2.1 192.168.2.0/24
 
 
 Created a new subnet:
 
-+------------------+--------------------------------------------------+
+    +------------------+--------------------------------------------------+
 
-| Field            | Value                                            |
+    | Field            | Value                                            |
 
-+------------------+--------------------------------------------------+
+    +------------------+--------------------------------------------------+
 
-| allocation_pools | {"start": "192.168.2.60", "end": "192.168.2.89"} |
+    | allocation_pools | {"start": "192.168.2.60", "end": "192.168.2.89"} |
 
-| cidr             | 192.168.2.0/24                                   |
+    | cidr             | 192.168.2.0/24                                   |
 
-| dns_nameservers  |                                                  |
+    | dns_nameservers  |                                                  |
 
-| enable_dhcp      | False                                            |
+    | enable_dhcp      | False                                            |
 
-| gateway_ip       | 192.168.2.1                                      |
+    | gateway_ip       | 192.168.2.1                                      |
 
-| host_routes      |                                                  |
+    | host_routes      |                                                  |
 
-| id               | 99e41051-a137-4776-9e7c-6000627fb75b             |
+    | id               | 99e41051-a137-4776-9e7c-6000627fb75b             |
 
-| ip_version       | 4                                                |
+    | ip_version       | 4                                                |
 
-| name             | ext-subnet                                       |
+    | name             | ext-subnet                                       |
 
-| network_id       | 4fc8ae8b-c534-4e8c-9cfd-20726925542c             |
+    | network_id       | 4fc8ae8b-c534-4e8c-9cfd-20726925542c             |
 
-| tenant_id        | 5e922435539c4999ad459bd939d27f71                 |
+    | tenant_id        | 5e922435539c4999ad459bd939d27f71                 |
 
-+------------------+--------------------------------------------------+
+    +------------------+--------------------------------------------------+
 
-Something wrong with integration of Neutron-API(server) with O-S infrastructure:
-
-<table>
-  <tr>
-    <td>2015-11-21 12:08:14.821 21878 ERROR neutron.api.rpc.agentnotifiers.dhcp_rpc_agent_api [req-66e71f1b-ad6f-4cb3-80df-f25f2c048c02 None] Will not send event network_update_end for network 4fc8ae8b-c534-4e8c-9cfd-20726925542c: no agent available. Payload: {'network': {'status': u'ACTIVE', 'subnets': [u'99e41051-a137-4776-9e7c-6000627fb75b'], 'name': u'ext-net', 'provider:physical_network': None, 'admin_state_up': True, 'tenant_id': u'5e922435539c4999ad459bd939d27f71', 'provider:network_type': u'gre', 'router:external': True, 'shared': True, 'id': u'4fc8ae8b-c534-4e8c-9cfd-20726925542c', 'provider:segmentation_id': 2L}}
-2015-11-21 12:13:11.356 21879 WARNING neutron.scheduler.l3_agent_scheduler [req-dc548a3c-ae4d-4789-87e0-8b4d439fbd85 None] No active L3 agents
-2015-11-21 12:36:01.721 21879 WARNING neutron.scheduler.l3_agent_scheduler [req-c3c9289f-6717-4446-99c0-44178f911a17 None] No active L3 agents
-2015-11-21 12:59:08.803 21878 WARNING keystoneclient.middleware.auth_token [-] Authorization failed for token
-2015-11-21 12:59:08.804 21878 WARNING keystoneclient.middleware.auth_token [-] Authorization failed for token</td>
-  </tr>
-</table>
-
-
-Well, it seems Quantum/Neutron Gateway is missed.
 
 ### Deploy [was: Quantum] Neutron Gateway
 
 [https://jujucharms.com/quantum-gateway/trusty/10](https://jujucharms.com/quantum-gateway/trusty/10)
 
-<table>
-  <tr>
-    <td># juju deploy quantum-gateway --to=lxc:0
-# juju add-relation quantum-gateway mysql
-# juju add-relation quantum-gateway rabbitmq-server
-# juju add-relation quantum-gateway nova-cloud-controller</td>
-  </tr>
-</table>
-
+    # juju deploy quantum-gateway --to=lxc:0
+    # juju add-relation quantum-gateway mysql
+    # juju add-relation quantum-gateway rabbitmq-server
+    # juju add-relation quantum-gateway nova-cloud-controller
 
 Deployment of "quantum-gateway" failed:
 
-<table>
-  <tr>
-    <td>services:
-  quantum-gateway:
-    charm: cs:trusty/quantum-gateway-18
-    exposed: false
-    service-status:
-      current: blocked
-      message: Charm has reached end-of-life. Please use neutron-gateway charm.
-      since: 24 Nov 2015 20:35:56+02:00</td>
-  </tr>
-</table>
+    services:
+      quantum-gateway:
+        charm: cs:trusty/quantum-gateway-18
+        exposed: false
+        service-status:
+          current: blocked
+          message: Charm has reached end-of-life. Please use neutron-gateway charm.
+          since: 24 Nov 2015 20:35:56+02:00
 
 
 Let’s try to deploy Neutron Gateway instead
 
-<table>
-  <tr>
-    <td># juju deploy neutron-gateway --to=lxc:0
-Added charm "cs:trusty/neutron-gateway-7" to the environment.
+    # juju deploy neutron-gateway --to=lxc:0
+    Added charm "cs:trusty/neutron-gateway-7" to the environment.
 
-# juju add-relation neutron-gateway mysql
+    # juju add-relation neutron-gateway mysql
 
-# juju add-relation neutron-gateway rabbitmq-server
-ERROR ambiguous relation: "neutron-gateway rabbitmq-server" could refer to "neutron-gateway:amqp rabbitmq-server:amqp"; "neutron-gateway:amqp-nova rabbitmq-server:amqp"
+    # juju add-relation neutron-gateway:amqp rabbitmq-server:amqp
 
-# juju add-relation neutron-gateway:amqp rabbitmq-server:amqp
-
-# juju add-relation neutron-gateway nova-cloud-controller</td>
-  </tr>
-</table>
+    # juju add-relation neutron-gateway nova-cloud-controller
 
 
 Set external (network) port:
 
-<table>
-  <tr>
-    <td># juju set neutron-gateway ext-port=br-ex</td>
-  </tr>
-</table>
+    # juju set neutron-gateway ext-port=br-ex
 
 
 Well. Need to install Neutron Gateway on the dedicated MAAS node with "private" (eth0) and “public” (eth1) interfaces. Private -- private for MAAS.
 
-<table>
-  <tr>
-    <td># juju add-machine --constraints="tags=neutron"
-created machine 12
+    # juju add-machine --constraints="tags=neutron"
+    created machine 12
 
-# juju ssh 12
-# ovs-vsctl add-br br-ex
-# ovs-vsctl add-port br-ex eth1
-# ovs-vsctl show</td>
-  </tr>
-</table>
+    # juju ssh 12
+    # ovs-vsctl add-br br-ex
+    # ovs-vsctl add-port br-ex eth1
+    # ovs-vsctl show
 
 
 Add following block into the /etc/network/interfaces
 
-<table>
-  <tr>
-    <td>auto eth1
-iface eth1 inet manual
-  up ifconfig $IFACE 0.0.0.0 up
-  down ifconfig $IFACE down
+    auto eth1
+    iface eth1 inet manual
+      up ifconfig $IFACE 0.0.0.0 up
+      down ifconfig $IFACE down
 
-# The OVS bridge interface
-auto br-ex
-iface br-ex inet static
-  address 192.168.2.24
-  network 192.168.2.0
-  netmask 255.255.255.0
-  broadcast 192.168.1.255
-  gateway 192.168.2.1
-  dns-search maas home
-  dns-nameservers 172.16.1.253 192.168.1.2
-</td>
-  </tr>
-</table>
+    # The OVS bridge interface
+    auto br-ex
+    iface br-ex inet static
+      address 192.168.2.24
+      network 192.168.2.0
+      netmask 255.255.255.0
+      broadcast 192.168.1.255
+      gateway 192.168.2.1
+      dns-search maas home
+      dns-nameservers 172.16.1.253 192.168.1.2
 
 
-## Redeploy Neutron-Gateway
+### Redeploy Neutron-Gateway
 
-<table>
-  <tr>
-    <td># juju add-machine --constraints="tags=neutron"
-created machine 12
+    # juju add-machine --constraints="tags=neutron"
+    created machine 12
 
-# juju deploy neutron-gateway --to=12
+    # juju deploy neutron-gateway --to=12
 
-# juju add-relation neutron-gateway:amqp rabbitmq-server:amqp
-# juju add-relation neutron-gateway mysql
-# juju add-relation neutron-gateway nova-cloud-controller
-# juju add-relation neutron-gateway neutron-api
+    # juju add-relation neutron-gateway:amqp rabbitmq-server:amqp
+    # juju add-relation neutron-gateway mysql
+    # juju add-relation neutron-gateway nova-cloud-controller
+    # juju add-relation neutron-gateway neutron-api
 
-# juju set neutron-gateway ext-port=br-ex</td>
-  </tr>
-</table>
+    # juju set neutron-gateway ext-port=br-ex
 
 
-Juju / neutron-gateway charm failed to configure br-ex interface:
+### Hints
 
-<table>
-  <tr>
-    <td>2015-11-24 23:55:07 INFO juju-log Creating bridge br-ex
-2015-11-24 23:55:07 INFO juju-log Adding port br-ex to bridge br-ex
-2015-11-24 23:55:07 INFO config-changed ovs-vsctl: cannot create a port named br-ex because a bridge named br-ex already exists
-2015-11-24 23:55:07 INFO config-changed Traceback (most recent call last):
-2015-11-24 23:55:07 INFO config-changed   File "/var/lib/juju/agents/unit-neutron-gateway-1/charm/hooks/config-changed", line 358, in <module>
-2015-11-24 23:55:07 INFO config-changed     hooks.execute(sys.argv)
-2015-11-24 23:55:07 INFO config-changed   File "/var/lib/juju/agents/unit-neutron-gateway-1/charm/hooks/charmhelpers/core/hookenv.py", line 704, in execute
-2015-11-24 23:55:07 INFO config-changed     self._hooks[hook_name]()
-2015-11-24 23:55:07 INFO config-changed   File "/var/lib/juju/agents/unit-neutron-gateway-1/charm/hooks/charmhelpers/core/host.py", line 393, in wrapped_f
-2015-11-24 23:55:07 INFO config-changed     f(*args, **kwargs)
-2015-11-24 23:55:07 INFO config-changed   File "/var/lib/juju/agents/unit-neutron-gateway-1/charm/hooks/config-changed", line 141, in config_changed
-2015-11-24 23:55:07 INFO config-changed     configure_ovs()
-2015-11-24 23:55:07 INFO config-changed   File "/var/lib/juju/agents/unit-neutron-gateway-1/charm/hooks/neutron_utils.py", line 762, in configure_ovs
-2015-11-24 23:55:07 INFO config-changed     add_bridge_port(EXT_BRIDGE, ext_port_ctx['ext_port'])
-2015-11-24 23:55:07 INFO config-changed   File "/var/lib/juju/agents/unit-neutron-gateway-1/charm/hooks/charmhelpers/contrib/network/ovs/__init__.py", line 44, in add_bridge_port
-2015-11-24 23:55:07 INFO config-changed     name, port])
-2015-11-24 23:55:07 INFO config-changed   File "/usr/lib/python2.7/subprocess.py", line 540, in check_call
-2015-11-24 23:55:07 INFO config-changed     raise CalledProcessError(retcode, cmd)
-2015-11-24 23:55:07 INFO config-changed subprocess.CalledProcessError: Command '['ovs-vsctl', '--', '--may-exist', 'add-port', 'br-ex', u'br-ex']' returned non-zero exit status 1
-2015-11-24 23:55:07 ERROR juju.worker.uniter.operation runhook.go:107 hook "config-changed" failed: exit status 1
-</td>
-  </tr>
-</table>
+#### When you need to enable libvirt-bin to listen on TCP socket
+
+    /etc/systemd/system/libvirt-bin.service.d/override.conf
+
+    [Service]
+    Type=notify
+    Environment=LIBVIRTD_ARGS=-l KRB5_KTNAME=/etc/libvirt/libvirt.keytab
 
 
-## Hints
-
-### When you need to enable libvirt-bin to listen on TCP socket
-
-<table>
-  <tr>
-    <td>/etc/systemd/system/libvirt-bin.service.d/override.conf
-
-[Service]
-Type=notify
-Environment=LIBVIRTD_ARGS=-l KRB5_KTNAME=/etc/libvirt/libvirt.keytab</td>
-  </tr>
-</table>
-
-
-### How to add "posixAccount" attributes into Keystone’s user LDAP object
+#### How to add "posixAccount" attributes into Keystone’s user LDAP object
 
 1. Prepare LDIF file:
 
-<table>
-  <tr>
-    <td>dn: cn=65a5d6126c2442d08329011f635a60ce,ou=Users,dc=openstack,dc=org
-changetype: modify
-add: uid
-uid: yu
--
-add: homeDirectory
-homeDirectory: /home/yu
--
-add: objectClass
-objectClass: posixAccount
--
-add: uidNumber
-uidNumber: 10001
--
-add: gidNumber
-gidNumber: 100</td>
-  </tr>
-</table>
+    dn: cn=65a5d6126c2442d08329011f635a60ce,ou=Users,dc=openstack,dc=org
+    changetype: modify
+    add: uid
+    uid: yu
+    -
+    add: homeDirectory
+    homeDirectory: /home/yu
+    -
+    add: objectClass
+    objectClass: posixAccount
+    -
+    add: uidNumber
+    uidNumber: 10001
+    -
+    add: gidNumber
+    gidNumber: 100
 
 
 2. Use ldapmodify command
 
-<table>
-  <tr>
-    <td># ldapmodify -H ldapi:/// -D cn=admin,dc=openstack,dc=org -w PASSWORD -f ./add_uid-gid.ldif</td>
-  </tr>
-</table>
+    # ldapmodify -H ldapi:/// -D cn=admin,dc=openstack,dc=org -w PASSWORD -f ./add_uid-gid.ldif
 
 
-### Dynamic DNS updates support for Juju in MAAS environment
+#### Dynamic DNS updates support for Juju in MAAS environment
 
 Need to change user under which BIND is running from "bind" to “maas”:
 
 1. Edit /etc/default/bind
 
-<table>
-  <tr>
-    <td># run resolvconf?
-RESOLVCONF=no
+    # run resolvconf
+    RESOLVCONF=no
 
-# startup options for the server
-OPTIONS="-u maas"</td>
-  </tr>
-</table>
+    # startup options for the server
+    OPTIONS="-u maas"
 
 
 2. Change ownership of logs and some of configurations files
 
-<table>
-  <tr>
-    <td>chown -R maas /etc/bind/maas  /var/log/named /var/cache/bind</td>
-  </tr>
-</table>
-
+    chown -R maas /etc/bind/maas  /var/log/named /var/cache/bind
 
 3. Generate DNS key for Dynamic DNS updates
 
-<table>
-  <tr>
-    <td># dnssec-keygen -a hmac-md5 -b 128 -n USER dhcpupdate
-# cat /etc/bind/Kdhcpupdate.+157+59759.key
-dhcpupdate. IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==</td>
-  </tr>
-</table>
+    # dnssec-keygen -a hmac-md5 -b 128 -n USER dhcpupdate
+    # cat /etc/bind/Kdhcpupdate.+157+59759.key
+    dhcpupdate. IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
 
 
 4. Modify /etc/bind/named.conf.local, add references to the generated DNS key
 
-<table>
-  <tr>
-    <td>//
-// Do any local configuration here
-//
+    //
+    // Do any local configuration here
+    //
 
-// Consider adding the 1918 zones here, if they are not used in your
-// organization
-//include "/etc/bind/zones.rfc1918";
+    // Consider adding the 1918 zones here, if they are not used in your
+    // organization
+    //include "/etc/bind/zones.rfc1918";
 
-acl my_ns {
-    127.0.0.1;
-    172.16.1.254;
-    172.16.1.253;
-    192.168.2.11;
-    192.168.2.1;
-};
-include "/etc/bind/dhcpupdate.key";
+    acl my_ns {
+        127.0.0.1;
+        172.16.1.254;
+        172.16.1.253;
+        192.168.2.11;
+        192.168.2.1;
+    };
+    include "/etc/bind/dhcpupdate.key";
 
-include "/etc/bind/maas/named.conf.maas";
+    include "/etc/bind/maas/named.conf.maas";
 
-...</td>
-  </tr>
-</table>
-
+    ...
 
 5. Modify some MAAS templates
 
     1. - /etc/maas/templates/dns/zone.template
 
-<table>
-  <tr>
-    <td>; Zone file modified: {{modified}}.
-; Note that the modification time of this file doesn't reflect
-; the actual modification time.  MAAS controls the modification time
-; of this file to be able to force the zone to be reloaded by BIND.
-$TTL    300
-@   IN    SOA {{domain}}. nobody.example.com. (
-              {{serial}} ; serial
-              600 ; Refresh
-              1800 ; Retry
-              604800 ; Expire
-              300 ; TTL
-              )
+    ; Zone file modified: {{modified}}.
+    ; Note that the modification time of this file doesn't reflect
+    ; the actual modification time.  MAAS controls the modification time
+    ; of this file to be able to force the zone to be reloaded by BIND.
+    $TTL    300
+    @   IN    SOA {{domain}}. nobody.example.com. (
+                  {{serial}} ; serial
+                  600 ; Refresh
+                  1800 ; Retry
+                  604800 ; Expire
+                  300 ; TTL
+                  )
 
-            IN  NS  {{domain}}.
-            IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
+                IN  NS  {{domain}}.
+                IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
 
-{{for type, directive in generate_directives.items()}}
-{{for iterator_values, rdns, hostname in directive}}
-$GENERATE {{iterator_values}} {{rdns}} IN {{type}} {{hostname}}
-{{endfor}}
-{{endfor}}
+    {{for type, directive in generate_directives.items()}}
+    {{for iterator_values, rdns, hostname in directive}}
+    $GENERATE {{iterator_values}} {{rdns}} IN {{type}} {{hostname}}
+    {{endfor}}
+    {{endfor}}
 
-{{for type, mapping in mappings.items()}}
-{{for item_from, item_to in mapping}}
-{{item_from}} IN {{type}} {{item_to}}
-{{endfor}}
-{{endfor}}</td>
-  </tr>
-</table>
+    {{for type, mapping in mappings.items()}}
+    {{for item_from, item_to in mapping}}
+    {{item_from}} IN {{type}} {{item_to}}
+    {{endfor}}
+    {{endfor}}
 
 
     2. - /etc/maas/templates/dns/named.conf.template
 
-<table>
-  <tr>
-    <td>include "{{named_rndc_conf_path}}";
+    include "{{named_rndc_conf_path}}";
 
-# Zone declarations.
-{{for zone in zones}}
-zone "{{zone.zone_name}}" {
-    type master;
-    file "{{zone.target_path}}";
-    journal "/var/cache/bind/{{zone.zone_name}}.jnl";
-    allow-update { key dhcpupdate.; };
-    allow-transfer { my_ns; };
-};
-{{endfor}}
+    # Zone declarations.
+    {{for zone in zones}}
+    zone "{{zone.zone_name}}" {
+        type master;
+        file "{{zone.target_path}}";
+        journal "/var/cache/bind/{{zone.zone_name}}.jnl";
+        allow-update { key dhcpupdate.; };
+        allow-transfer { my_ns; };
+    };
+    {{endfor}}
 
-# Access control for recursive queries.
-#  See named.conf.options.inside.maas
-# for the directives used on this ACL.
-acl "trusted" {
-{{for trusted_network in trusted_networks}}
-    {{trusted_network}};
-{{endfor}}
-    localnets;
-    localhost;
-};</td>
-  </tr>
-</table>
+    # Access control for recursive queries.
+    #  See named.conf.options.inside.maas
+    # for the directives used on this ACL.
+    acl "trusted" {
+    {{for trusted_network in trusted_networks}}
+        {{trusted_network}};
+    {{endfor}}
+        localnets;
+        localhost;
+    };
 
 
     3. - /etc/maas/templates/dhcp/dhcpd.conf.template
 
-<table>
-  <tr>
-    <td># WARNING: Do not edit /etc/maas/dhcpd.conf yourself.  MAAS will overwrite any
-# changes made there.
-#
-# Instead, edit /etc/maas/templates/dhcp/dhcpd.conf.template and your changes
-# will be present whenever MAAS rewrites the DHCP configuration.  Update and save
-# the cluster's configuration in MAAS to trigger an update to this file.
-#-- added by shisha
-## https://wiki.debian.org/DDNS
-ddns-updates on;
-ddns-update-style interim;
-use-host-decl-names on;
-allow client-updates;
-update-static-leases   on;
-# ignore                 client-updates;
-key dhcpupdate {
-        algorithm hmac-md5;
-        secret "QRM7cszzpXvNGySD9NMQaw==";
-};
-zone maas. {
-        primary 127.0.0.1;
-        key dhcpupdate;
-}
-zone 1.16.172.in-addr.arpa. {
-        primary 127.0.0.1;
-        key dhcpupdate;
-}
-#-- end of shisha code
-…
-</td>
-  </tr>
-</table>
+    # WARNING: Do not edit /etc/maas/dhcpd.conf yourself.  MAAS will overwrite any
+    # changes made there.
+    #
+    # Instead, edit /etc/maas/templates/dhcp/dhcpd.conf.template and your changes
+    # will be present whenever MAAS rewrites the DHCP configuration.  Update and save
+    # the cluster's configuration in MAAS to trigger an update to this file.
+    #-- added by shisha
+    ## https://wiki.debian.org/DDNS
+    ddns-updates on;
+    ddns-update-style interim;
+    use-host-decl-names on;
+    allow client-updates;
+    update-static-leases   on;
+    # ignore                 client-updates;
+    key dhcpupdate {
+            algorithm hmac-md5;
+            secret "QRM7cszzpXvNGySD9NMQaw==";
+    };
+    zone maas. {
+            primary 127.0.0.1;
+            key dhcpupdate;
+    }
+    zone 1.16.172.in-addr.arpa. {
+            primary 127.0.0.1;
+            key dhcpupdate;
+    }
 
+#### Fix AppArmor issue for the new QEMU 2.4.1 package
 
-### Fix AppArmor issue for the new QEMU 2.4.1 package
+    # tail /var/log/libvirt/qemu/mgmt2.log
+    …
+    Domain id=9 is tainted: high-privileges
+    Failed to open module: /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so: failed to map segment from shared object
+    char device redirected to /dev/pts/14 (label charserial0)
+    qemu: terminating on signal 15 from pid 3558
+    2015-11-24 21:42:46.329+0000: shutting down
 
-<table>
-  <tr>
-    <td># tail /var/log/libvirt/qemu/mgmt2.log
-…
-Domain id=9 is tainted: high-privileges
-Failed to open module: /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so: failed to map segment from shared object
-char device redirected to /dev/pts/14 (label charserial0)
-qemu: terminating on signal 15 from pid 3558
-2015-11-24 21:42:46.329+0000: shutting down
+    # dpkg -S /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
+    qemu-block-extra:amd64: /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
 
-# dpkg -S /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
-qemu-block-extra:amd64: /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
-
-[78530.219138] audit: type=1400 audit(1448403599.763:86): apparmor="DENIED" operation="file_mmap" profile="libvirt-bc8617f6-e94d-4ec2-962d-648bcaab99c6" name="/usr/lib/x86_64-linux-gnu/qemu/block-dmg.so" pid=27308 comm="qemu-system-x86" requested_mask="m" denied_mask="m" fsuid=0 ouid=0</td>
-  </tr>
-</table>
-
-
+    [78530.219138] audit: type=1400 audit(1448403599.763:86): apparmor="DENIED" operation="file_mmap" profile="libvirt-bc8617f6-e94d-4ec2-962d-648bcaab99c6" name="/usr/lib/x86_64-linux-gnu/qemu/block-dmg.so" pid=27308 comm="qemu-system-x86" requested_mask="m" denied_mask="m" fsuid=0 ouid=0
 How to fix:
 
 1. edit /etc/apparmor.d/abstractions/libvirt-qemu
 
-<table>
-  <tr>
-    <td>  # for curl
-  /usr/lib/x86_64-linux-gnu/qemu/block-curl.so rm,
+    # for curl
+      /usr/lib/x86_64-linux-gnu/qemu/block-curl.so rm,
 
-  # for dmg
-  /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so rm,</td>
-  </tr>
-</table>
+      # for dmg
+      /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so rm,
 
 
 2. Restart AppArmor
 
-<table>
-  <tr>
-    <td># /etc/init.d/apparmor restart</td>
-  </tr>
-</table>
+    /etc/init.d/apparmor restart
 
 
-Connect to Nova instance serial console (ttyS1 in the guest OS)
+#### Connect to Nova instance serial console (ttyS1 in the guest OS)
 
-<table>
-  <tr>
-    <td># virsh console instance-00000006  --devname serial1
-Connected to domain instance-00000006
-Escape character is ^]
+    # virsh console instance-00000006  --devname serial1
+    Connected to domain instance-00000006
+    Escape character is ^]
 
-login as 'cirros' user. default password: 'cubswin:)'. use 'sudo' for root.
-cirros login: cirros
-Password:
-$ id
-uid=1000(cirros) gid=1000(cirros) groups=1000(cirros)
-$ tty
-/dev/ttyS1</td>
-  </tr>
-</table>
+    login as 'cirros' user. default password: 'cubswin:)'. use 'sudo' for root.
+    cirros login: cirros
+    Password:
+    $ id
+    uid=1000(cirros) gid=1000(cirros) groups=1000(cirros)
+    $ tty
+    /dev/ttyS1
 
 
-### Installing HPCStack software
+## Installing HPCStack software
+
+When you get Openstack ready, then you need to re-deploy JUJU with different environment in order to control VM's in Openstack. Juju can handle different environments together, so follow this manual and bootstrap new Openstack environment:
+
+[JUJU Openstack](https://jujucharms.com/docs/1.25/config-openstack)
 
 HPCStack can be installed separately or by bundle. As we are in active development, better to install each piece separately. All components are charms, so installation is very simple. In order to use long running containers (LXC) with JUJU, there is good to have a DDNS patch for announcing LXC's to MAAS DNS, SLURM require hostnames and if you need to run for test on large scale, containers are good choice. Refer to <https://github.com/HPCStack/wiki/wiki/DynamicDNS-updates-support-by-MAAS>
+
+### Docker and Flannel
+
+It is possible to deploy docker-core bundle charms and get docker nodes. In this case, MAAS will provide resources, Juju orchestrate resources, install and give access to nodes running docker, Flannel works as a SDN and connect all docker instances on different hosts.
+
+First, install bzr
+
+    apt-get install bz
+
+and checkout docker-core bundle with
+
+    bzr branch lp:~lazypower/charms/bundles/docker-core/bundle
+
+then run
+
+    juju quickstart bundle/bundles.yaml
+
+After installation complete, you will be able to run docker, by default, you will get two dockerized nodes in cluster, check access them with
+
+    juju ssh docker/0 docker ps
+You should see empty docker process list. Do *docker pull* for docker images you use in your environment
+
+### SLURM
 
 SLURM used as base scheduler, install it to first node with:
 
@@ -1097,6 +994,8 @@ Expect something like this:
      ubuntu@node2:~$ srun -N 2 hostname
      node2
      node7
+
+### OpenMPI
 
 Then install OpenMPI, again, it can be installed with charm. Both OpenMPI and SLURM can co-exist on one node, to installing OpenMPI you can use *--to* flag specifying to which node it can be installed.
 
