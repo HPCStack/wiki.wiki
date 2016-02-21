@@ -767,10 +767,10 @@ Need to change user under which BIND is running from "bind" to “maas”:
 
 1. Edit /etc/default/bind
 
-    # run resolvconf
+    run resolvconf
     RESOLVCONF=no
 
-    # startup options for the server
+    startup options for the server
     OPTIONS="-u maas"
 
 
@@ -780,8 +780,8 @@ Need to change user under which BIND is running from "bind" to “maas”:
 
 3. Generate DNS key for Dynamic DNS updates
 
-    # dnssec-keygen -a hmac-md5 -b 128 -n USER dhcpupdate
-    # cat /etc/bind/Kdhcpupdate.+157+59759.key
+    dnssec-keygen -a hmac-md5 -b 128 -n USER dhcpupdate
+    cat /etc/bind/Kdhcpupdate.+157+59759.key
     dhcpupdate. IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
 
 
@@ -899,7 +899,7 @@ Need to change user under which BIND is running from "bind" to “maas”:
 
 #### Fix AppArmor issue for the new QEMU 2.4.1 package
 
-    # tail /var/log/libvirt/qemu/mgmt2.log
+    tail /var/log/libvirt/qemu/mgmt2.log
     …
     Domain id=9 is tainted: high-privileges
     Failed to open module: /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so: failed to map segment from shared object
@@ -907,7 +907,7 @@ Need to change user under which BIND is running from "bind" to “maas”:
     qemu: terminating on signal 15 from pid 3558
     2015-11-24 21:42:46.329+0000: shutting down
 
-    # dpkg -S /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
+    dpkg -S /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
     qemu-block-extra:amd64: /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so
 
     [78530.219138] audit: type=1400 audit(1448403599.763:86): apparmor="DENIED" operation="file_mmap" profile="libvirt-bc8617f6-e94d-4ec2-962d-648bcaab99c6" name="/usr/lib/x86_64-linux-gnu/qemu/block-dmg.so" pid=27308 comm="qemu-system-x86" requested_mask="m" denied_mask="m" fsuid=0 ouid=0
@@ -915,10 +915,10 @@ How to fix:
 
 1. edit /etc/apparmor.d/abstractions/libvirt-qemu
 
-    # for curl
+     for curl
       /usr/lib/x86_64-linux-gnu/qemu/block-curl.so rm,
 
-      # for dmg
+     for dmg
       /usr/lib/x86_64-linux-gnu/qemu/block-dmg.so rm,
 
 
@@ -929,7 +929,7 @@ How to fix:
 
 #### Connect to Nova instance serial console (ttyS1 in the guest OS)
 
-    # virsh console instance-00000006  --devname serial1
+    virsh console instance-00000006  --devname serial1
     Connected to domain instance-00000006
     Escape character is ^]
 
