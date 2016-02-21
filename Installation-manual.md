@@ -758,7 +758,7 @@ Add following block into the /etc/network/interfaces
 
 2. Use ldapmodify command
 
-    # ldapmodify -H ldapi:/// -D cn=admin,dc=openstack,dc=org -w PASSWORD -f ./add_uid-gid.ldif
+    ldapmodify -H ldapi:/// -D cn=admin,dc=openstack,dc=org -w PASSWORD -f ./add_uid-gid.ldif
 
 
 #### Dynamic DNS updates support for Juju in MAAS environment
