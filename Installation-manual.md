@@ -867,32 +867,24 @@ Need to change user under which BIND is running from "bind" to “maas”:
 
     3. - /etc/maas/templates/dhcp/dhcpd.conf.template
 
-    # WARNING: Do not edit /etc/maas/dhcpd.conf yourself.  MAAS will overwrite any
-    # changes made there.
-    #
-    # Instead, edit /etc/maas/templates/dhcp/dhcpd.conf.template and your changes
-    # will be present whenever MAAS rewrites the DHCP configuration.  Update and save
-    # the cluster's configuration in MAAS to trigger an update to this file.
-    #-- added by shisha
-    ## https://wiki.debian.org/DDNS
-    ddns-updates on;
-    ddns-update-style interim;
-    use-host-decl-names on;
-    allow client-updates;
-    update-static-leases   on;
-    # ignore                 client-updates;
-    key dhcpupdate {
-            algorithm hmac-md5;
-            secret "QRM7cszzpXvNGySD9NMQaw==";
-    };
-    zone maas. {
+     ddns-updates on;
+     ddns-update-style interim;
+     use-host-decl-names on;
+     allow client-updates;
+     update-static-leases   on;
+     # ignore                 client-updates;
+     key dhcpupdate {
+             algorithm hmac-md5;
+             secret "QRM7cszzpXvNGySD9NMQaw==";
+     };
+     zone maas. {
             primary 127.0.0.1;
             key dhcpupdate;
-    }
-    zone 1.16.172.in-addr.arpa. {
+     }
+     zone 1.16.172.in-addr.arpa. {
             primary 127.0.0.1;
             key dhcpupdate;
-    }
+     }
 
 #### Fix AppArmor issue for the new QEMU 2.4.1 package
 
