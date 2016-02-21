@@ -828,44 +828,41 @@ Need to change user under which BIND is running from "bind" to “maas”:
                 IN  NS  {{domain}}.
                 IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
 
-    {{for type, directive in generate_directives.items()}}
-    {{for iterator_values, rdns, hostname in directive}}
-    $GENERATE {{iterator_values}} {{rdns}} IN {{type}} {{hostname}}
-    {{endfor}}
-    {{endfor}}
+     {{for type, directive in generate_directives.items()}}
+     {{for iterator_values, rdns, hostname in directive}}
+     $GENERATE {{iterator_values}} {{rdns}} IN {{type}} {{hostname}}
+     {{endfor}}
+     {{endfor}}
 
-    {{for type, mapping in mappings.items()}}
-    {{for item_from, item_to in mapping}}
-    {{item_from}} IN {{type}} {{item_to}}
-    {{endfor}}
-    {{endfor}}
+     {{for type, mapping in mappings.items()}}
+     {{for item_from, item_to in mapping}}
+     {{item_from}} IN {{type}} {{item_to}}
+     {{endfor}}
+     {{endfor}}
 
 
     2. - /etc/maas/templates/dns/named.conf.template
 
-    include "{{named_rndc_conf_path}}";
+     include "{{named_rndc_conf_path}}";
 
-    # Zone declarations.
-    {{for zone in zones}}
-    zone "{{zone.zone_name}}" {
-        type master;
-        file "{{zone.target_path}}";
-        journal "/var/cache/bind/{{zone.zone_name}}.jnl";
-        allow-update { key dhcpupdate.; };
-        allow-transfer { my_ns; };
-    };
-    {{endfor}}
+     Zone declarations.
+     {{for zone in zones}}
+     zone "{{zone.zone_name}}" {
+         type master;
+         file "{{zone.target_path}}";
+         journal "/var/cache/bind/{{zone.zone_name}}.jnl";
+         allow-update { key dhcpupdate.; };
+         allow-transfer { my_ns; };
+     };
+     {{endfor}}
 
-    # Access control for recursive queries.
-    #  See named.conf.options.inside.maas
-    # for the directives used on this ACL.
-    acl "trusted" {
-    {{for trusted_network in trusted_networks}}
-        {{trusted_network}};
-    {{endfor}}
-        localnets;
-        localhost;
-    };
+     acl "trusted" {
+     {{for trusted_network in trusted_networks}}
+         {{trusted_network}};
+     {{endfor}}
+         localnets;
+         localhost;
+     };
 
 
     3. - /etc/maas/templates/dhcp/dhcpd.conf.template
