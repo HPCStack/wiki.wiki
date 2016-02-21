@@ -182,6 +182,7 @@ There are two ways of getting Openstack on MAAS/JUJU environment. One is install
 
 or follow instructions below to perform step-by-step manual install. More details about bundle you can find at [Openstack-base](https://jujucharms.com/openstack-base/)
 
+In order to assign hostnames to lxc-based nodes, use this manual to setup DDNS support [DDNS in MAAS](https://github.com/HPCStack/wiki/wiki/DynamicDNS-updates-support-by-MAAS)
 ### Create "management" VMs to deploy openstack components
 
 Create mgmt0 VM:
