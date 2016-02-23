@@ -10,5 +10,6 @@ HPC Stack is an enhancement of Ubuntu's MAAS and OpenStack cloud tools to create
     + [SLURM Charm](https://jujucharms.com/u/speransky/slurm-llnl/trusty/2)
     + [OpenMPI Charm](https://jujucharms.com/u/speransky/openmpi/trusty/0)
     + [IOR PPA](https://launchpad.net/~speransky/+archive/ubuntu/hpcstack/+packages)
+    + [Lustre](https://launchpad.net/~hpcstack/+archive/ubuntu/lustre-experimental)
 * **Source:** Including packaging & Charms can be found at: https://github.com/HPCStack
 * **Mailing List:**
