@@ -544,20 +544,16 @@ Well, after the fixing "neutron-api" - “mysql” and “neutron-api” - “no
 
 Enable Security Group management by Neutron
 
-  # juju set neutron-api neutron-security-groups=true
+  		# juju set neutron-api neutron-security-groups=true
 
 
 And now, check first computing instance running
 
-    <oot@nova1:~# virsh list --all
+    <root@nova1:~# virsh list --all
      Id    Name                           State
     ----------------------------------------------------
      2     instance-00000001              running
 
-
-Instance console log:
-
-![image alt text](image_0.png)
 
 ### Configure external network for compute nodes
 
@@ -565,7 +561,7 @@ http://docs.openstack.org/icehouse/install-guide/install/apt/content/neutron_ini
 
 1. Create ext-net
 
-    neutron net-create ext-net --shared --router:external=True
+     neutron net-create ext-net --shared --router:external=True
 
 
 Created a new network:
@@ -738,27 +734,27 @@ Add following block into the /etc/network/interfaces
 
 1. Prepare LDIF file:
 
-    dn: cn=65a5d6126c2442d08329011f635a60ce,ou=Users,dc=openstack,dc=org
-    changetype: modify
-    add: uid
-    uid: yu
-    -
-    add: homeDirectory
-    homeDirectory: /home/yu
-    -
-    add: objectClass
-    objectClass: posixAccount
-    -
-    add: uidNumber
-    uidNumber: 10001
-    -
-    add: gidNumber
-    gidNumber: 100
+	    dn: cn=65a5d6126c2442d08329011f635a60ce,ou=Users,dc=openstack,dc=org
+	    changetype: modify
+	    add: uid
+	    uid: yu
+	    -
+	    add: homeDirectory
+	    homeDirectory: /home/yu
+	    -
+	    add: objectClass
+	    objectClass: posixAccount
+	    -
+	    add: uidNumber
+	    uidNumber: 10001
+	    -
+	    add: gidNumber
+	    gidNumber: 100
 
 
 2. Use ldapmodify command
 
-    ldapmodify -H ldapi:/// -D cn=admin,dc=openstack,dc=org -w PASSWORD -f ./add_uid-gid.ldif
+	    ldapmodify -H ldapi:/// -D cn=admin,dc=openstack,dc=org -w PASSWORD -f ./add_uid-gid.ldif
 
 
 #### Dynamic DNS updates support for Juju in MAAS environment
@@ -767,102 +763,72 @@ Need to change user under which BIND is running from "bind" to “maas”:
 
 1. Edit /etc/default/bind
 
-    run resolvconf
-    RESOLVCONF=no
+	    run resolvconf
+	    RESOLVCONF=no
 
-    startup options for the server
-    OPTIONS="-u maas"
+	    startup options for the server
+	    OPTIONS="-u maas"
 
 
 2. Change ownership of logs and some of configurations files
 
-    chown -R maas /etc/bind/maas  /var/log/named /var/cache/bind
+	    chown -R maas /etc/bind/maas  /var/log/named /var/cache/bind
 
 3. Generate DNS key for Dynamic DNS updates
 
-    dnssec-keygen -a hmac-md5 -b 128 -n USER dhcpupdate
-    cat /etc/bind/Kdhcpupdate.+157+59759.key
-    dhcpupdate. IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
+	    dnssec-keygen -a hmac-md5 -b 128 -n USER dhcpupdate
+	    cat /etc/bind/Kdhcpupdate.+157+59759.key
+	    dhcpupdate. IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
 
 
 4. Modify /etc/bind/named.conf.local, add references to the generated DNS key
 
-    //
-    // Do any local configuration here
-    //
+	    //
+	    // Do any local configuration here
+	    //
 
-    // Consider adding the 1918 zones here, if they are not used in your
-    // organization
-    //include "/etc/bind/zones.rfc1918";
+	    // Consider adding the 1918 zones here, if they are not used in your
+	    // organization
+	    //include "/etc/bind/zones.rfc1918";
 
-    acl my_ns {
-        127.0.0.1;
-        172.16.1.254;
-        172.16.1.253;
-        192.168.2.11;
-        192.168.2.1;
-    };
-    include "/etc/bind/dhcpupdate.key";
+	    acl my_ns {
+	        127.0.0.1;
+	        172.16.1.254;
+	        172.16.1.253;
+	        192.168.2.11;
+	        192.168.2.1;
+	    };
+	    include "/etc/bind/dhcpupdate.key";
 
-    include "/etc/bind/maas/named.conf.maas";
+	    include "/etc/bind/maas/named.conf.maas";
 
-    ...
+	    ...
 
 5. Modify some MAAS templates
 
-    1. - /etc/maas/templates/dns/zone.template
+ 
+	    2. - /etc/maas/templates/dns/named.conf.template
 
-    ; Zone file modified: {{modified}}.
-    ; Note that the modification time of this file doesn't reflect
-    ; the actual modification time.  MAAS controls the modification time
-    ; of this file to be able to force the zone to be reloaded by BIND.
-    $TTL    300
-    @   IN    SOA {{domain}}. nobody.example.com. (
-                  {{serial}} ; serial
-                  600 ; Refresh
-                  1800 ; Retry
-                  604800 ; Expire
-                  300 ; TTL
-                  )
+	     include "{{named_rndc_conf_path}}";
 
-                IN  NS  {{domain}}.
-                IN KEY 0 3 157 QRM7cszzpXvNGySD9NMQaw==
+	     Zone declarations.
+	     {{for zone in zones}}
+	     zone "{{zone.zone_name}}" {
+	         type master;
+	         file "{{zone.target_path}}";
+	         journal "/var/cache/bind/{{zone.zone_name}}.jnl";
+	         allow-update { key dhcpupdate.; };
+	         allow-transfer { my_ns; };
+	     };
+	     {{endfor}}
 
-     {{for type, directive in generate_directives.items()}}
-     {{for iterator_values, rdns, hostname in directive}}
-     $GENERATE {{iterator_values}} {{rdns}} IN {{type}} {{hostname}}
-     {{endfor}}
-     {{endfor}}
-
-     {{for type, mapping in mappings.items()}}
-     {{for item_from, item_to in mapping}}
-     {{item_from}} IN {{type}} {{item_to}}
-     {{endfor}}
-     {{endfor}}
-
-
-    2. - /etc/maas/templates/dns/named.conf.template
-
-     include "{{named_rndc_conf_path}}";
-
-     Zone declarations.
-     {{for zone in zones}}
-     zone "{{zone.zone_name}}" {
-         type master;
-         file "{{zone.target_path}}";
-         journal "/var/cache/bind/{{zone.zone_name}}.jnl";
-         allow-update { key dhcpupdate.; };
-         allow-transfer { my_ns; };
-     };
-     {{endfor}}
-
-     acl "trusted" {
-     {{for trusted_network in trusted_networks}}
-         {{trusted_network}};
-     {{endfor}}
-         localnets;
-         localhost;
-     };
+	     acl "trusted" {
+	     {{for trusted_network in trusted_networks}}
+	         {{trusted_network}};
+	     {{endfor}}
+	         localnets;
+	         localhost;
+	     };
 
 
     3. - /etc/maas/templates/dhcp/dhcpd.conf.template
