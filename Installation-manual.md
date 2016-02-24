@@ -44,10 +44,15 @@ In order to get HPCStack working we need to setup MAAS (Metal as a Service) envi
 
 There are two main possibilities: installation on a hardware and a installation to virtual machines. For production usage better to choose first option but for testing or development kvm-based virtual installation will work fine.
 
+### MAAS on hardware
+
 For hardware installation of MAAS, please refer to [MAAS Installation manual](https://maas.ubuntu.com/docs/install.html)
 
+### MAAS using KVM host
+
 For kvm-based virtual installation please follow next steps
-### KVM host
+
+
 Become ‘root’ or user with libvirt group membership
 Install KVM and libvirt packages with
 
