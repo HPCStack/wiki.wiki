@@ -79,3 +79,8 @@ In order to run Docker image on cluster first you need to build images on each c
 
 ## Running containerized job
 
+Use SLURM to run containers interactively:
+
+    srun -p interact --pty --mem 500 -t 0-06:00 docker run -h trusty-docker2 --rm -ti -v /home/mx/ms4/:/data -w /data rc-ms4 /RC/MS4/bin/imaging-dataflow --nprocs 4
+
+After startup you should get some information from default bina
