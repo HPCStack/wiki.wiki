@@ -71,4 +71,11 @@ The interact partition requires that you actually interact with the session. If 
 
 
 ## Deploying Docker image
+
+In order to run Docker image on cluster first you need to build images on each cluster host where you wanna run job in container. For example, to prepare images with SKA Prototype do following on cluster nodes:
+
+    wget https://raw.githubusercontent.com/HPCStack/radio_cortex/master/ms4_docker/Dockerfile
+    docker build ms4-rc
+
 ## Running containerized job
+
