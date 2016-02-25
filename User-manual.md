@@ -49,6 +49,26 @@ Because jobs are processed in the "background" and can take some time to run, it
 **SBATCH --mail-user=ajk@123.com**
 The email address to which the --mail-type messages will be sent.
 
+Though batch submission is the best way to take full advantage of the compute power of cluster, foreground, interactive jobs can also be run. These can be useful for things like:
+
+Iterative data exploration at the command line
+RAM intensive graphical applications like MATLAB or SAS.
+Interactive "console tools" like R and iPython
+Significant software development and compiling efforts
+An interactive job differs from a batch job in two important aspects: 1) the partition to be used is the interact partition and, 2) jobs should be initiated with the srun command instead of sbatch. This command:
+
+    srun -p interact --pty --mem 500 -t 0-06:00 /bin/bash
+
+will start a command line shell (/bin/bash) on the interactive queue with 500 MB of RAM for 6 hours; 1 core on 1 node is assumed as these parameters (-n 1 -N 1) were left out. When the interactive session starts, you will notice that you are no longer on a login node, but rather one of the compute nodes dedicated to this queue. The --pty option allows the session to act like a standard terminal.
+
+In a pinch, you can also run an application directly though this is discouraged due to problems setting up bash environment variables. After loading a module for MATLAB, you can start the application with the following command:
+
+    srun -p interact --pty --x11=first --mem 4000 -t 0-06:00 matlab
+
+In this case, we've asked for more memory because of the larger MATLAB footprint. The --x11-first option allows XWindows to operate between the login and compute nodes.
+
+The interact partition requires that you actually interact with the session. If you go more than an hour without any kind of input, it will assume that you have left the session and will terminate it. If you have interactive tasks that must stretch over days, you may be able to use the GNU Screen utility to prevent the termination of a session.
+
 
 ## Deploying Docker image
 ## Running containerized job
