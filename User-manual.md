@@ -83,4 +83,9 @@ Use SLURM to run containers interactively:
 
     srun -p interact --pty --mem 500 -t 0-06:00 docker run -h trusty-docker2 --rm -ti -v /home/mx/ms4/:/data -w /data rc-ms4 /RC/MS4/bin/imaging-dataflow --nprocs 4
 
-After startup you should get some information from default bina
+After startup you should get some information from default binary:
+
+	DNA [pid=pid://localhost:40000:0:10] Req:  N 3
+	DNA [pid=pid://localhost:40000:0:10] Pool: [NodeInfo {nodeId = nid://localhost:40001:0},NodeInfo {nodeId = nid://localhost:40002:0},NodeInfo {nodeId = nid://localhost:40003:0}]
+	DNA [pid=pid://localhost:40000:0:10] Returned: [NodeInfo {nodeId = nid://localhost:40001:0},NodeInfo {nodeId = nid://localhost:40002:0},NodeInfo {nodeId = nid://localhost:40003:0}]
+	DNA [pid=pid://localhost:40000:0:10] Remains:  []
